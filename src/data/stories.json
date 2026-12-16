@@ -126,7 +126,8 @@
     "legacyPath": "legacy/argentina/story.html",
     "featured": false,
     "order": 200,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/argentina"
   },
   {
     "slug": "operacao-prato",
@@ -145,7 +146,8 @@
     "legacyPath": "legacy/brazil/story.html",
     "featured": false,
     "order": 213,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/brazil"
   },
   {
     "slug": "trindade",
@@ -194,7 +196,8 @@
     "legacyPath": "legacy/canada/story.html",
     "featured": false,
     "order": 221,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/canada"
   },
   {
     "slug": "el-bosque",
@@ -213,7 +216,8 @@
     "legacyPath": "legacy/chile/story.html",
     "featured": false,
     "order": 231,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/chile"
   },
   {
     "slug": "geipan-overview",
@@ -222,7 +226,8 @@
     "legacyPath": "legacy/geipan/story.html",
     "featured": false,
     "order": 242,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/geipan"
   },
   {
     "slug": "trans-en-provence",
@@ -251,7 +256,8 @@
     "legacyPath": "legacy/italy/story.html",
     "featured": false,
     "order": 250,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/italy"
   },
   {
     "slug": "chiles-whitted",
@@ -350,7 +356,8 @@
     "legacyPath": "legacy/nara/story.html",
     "featured": false,
     "order": 268,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/agency/nara"
   },
   {
     "slug": "nasa-overview",
@@ -379,7 +386,8 @@
     "legacyPath": "legacy/nz/story.html",
     "featured": false,
     "order": 281,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/nz"
   },
   {
     "slug": "peru-overview",
@@ -388,7 +396,8 @@
     "legacyPath": "legacy/peru/story.html",
     "featured": false,
     "order": 290,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/peru"
   },
   {
     "slug": "manises",
@@ -407,7 +416,8 @@
     "legacyPath": "legacy/spain/story.html",
     "featured": false,
     "order": 301,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/spain"
   },
   {
     "slug": "cosford",
@@ -436,7 +446,8 @@
     "legacyPath": "legacy/uk/story.html",
     "featured": false,
     "order": 312,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/uk"
   },
   {
     "slug": "uruguay-overview",
@@ -445,6 +456,7 @@
     "legacyPath": "legacy/uruguay/story.html",
     "featured": false,
     "order": 320,
-    "incidentDate": null
+    "incidentDate": null,
+    "movedTo": "https://realufo.org/archive/uruguay"
   }
 ]

@@ -267,6 +267,15 @@ python3 "$REPO/scripts/rewrite-dist-legacy-links.py" || \
 
 echo "postbuild: copied $copied_count legacy files into dist/; skipped $skipped_count oversized files + $moved_count moved to realufo.org"
 
+# Phased 301-merge (2026-12-16): CF Pages serves a static asset before its
+# _redirects rule, so merged page HTML must not ship or it shadows the 301
+# to realufo.org. Files (pdfs/assets/api/feeds/slideshow) stay; pages go.
+for d in "" aaro about argentina brazil canada chile foia geipan glossary italy map nara nasa peru search spain stories timeline uk whatsnew nz uruguay; do
+  rm -f "$DIST/$d/index.html"
+done
+rm -f "$DIST"/stories/*/index.html
+echo "postbuild: removed merged page HTML from dist/ (301s to realufo.org own those URLs)"
+
 # ============================================================
 # Plan 04-19 (D-12..D-17) — Pagefind cross-archive search index.
 #

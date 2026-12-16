@@ -1,6 +1,5 @@
 # realufo.org — Government UAP archive
 # Public-domain official content; full crawl welcomed.
-# Sitemap: machine-readable index of every canonical route.
 
 User-agent: *
 Allow: /
@@ -14,4 +13,4 @@ Disallow: /sw.js.map
 Disallow: /pagefind/index/
 Disallow: /pagefind/fragment/
 
-Sitemap: https://release.realufo.org/sitemap.xml
+# No sitemap: every page 301s to realufo.org since the 2026-12-16 merge.

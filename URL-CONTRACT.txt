@@ -1,6 +1,8 @@
 # URL-CONTRACT.txt
 # Snapshot taken from main @ 97abf2d on 2026-06-02
 # Total routes + anchors: 67
+# 2026-12-16 phased 301-merge: every route below 301s to realufo.org
+# (scripts/build-redirects.py MERGE_TARGETS); this list is the redirect source set.
 # Generator: scripts/snapshot-urls.py (idempotent — re-run to refresh) + Plan 04.1-06 manifest augmentation (src/data/stories.json + src/data/site-pages.json + active/dormant archive index routes)
 /
 /aaro/

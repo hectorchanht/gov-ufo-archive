@@ -4,10 +4,10 @@ import json, pathlib, subprocess, sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 stories = json.loads((REPO / "src/data/stories.json").read_text())
 moved = {s["slug"]: s["movedTo"] for s in stories if s.get("movedTo")}
-assert len(moved) == 34, f"expected 34 moved stories, got {len(moved)}"
+assert len(moved) == 46, f"expected 46 moved stories (all, post 2026-12-16 merge), got {len(moved)}"
 out = subprocess.run([sys.executable, str(REPO / "scripts/build-redirects.py"), "--stdout"], capture_output=True, text=True, check=True).stdout
 lines = [l for l in out.splitlines() if l and not l.startswith("#")]
-first200 = next(i for i, l in enumerate(lines) if l.endswith(" 200"))
+first200 = next((i for i, l in enumerate(lines) if l.endswith(" 200")), len(lines))
 for slug, target in moved.items():
     for src in (f"/stories/{slug}/", f"/stories/{slug}"):
         rule = f"{src} {target} 301"

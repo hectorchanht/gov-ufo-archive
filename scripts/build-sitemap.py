@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""build-sitemap.py — emit dist/sitemap.xml listing every canonical realufo.org route.
+"""build-sitemap.py — emit dist/sitemap.xml. Since the 2026-12-16 phased
+301-merge every page route 301s to realufo.org, so this host advertises
+no canonical URLs: the sitemap is an intentionally empty urlset.
 
 Source of truth: URL-CONTRACT.txt (Plan 04.1-06 manifest of every public URL).
 Run as a postbuild step (invoked from scripts/copy-legacy-archives.sh).
@@ -107,7 +109,7 @@ def main() -> int:
     if not DIST.exists():
         print(f"build-sitemap: {DIST} does not exist; skipping (was astro build run?)", file=sys.stderr)
         return 0
-    routes = parse_url_contract()
+    routes = []  # merged into realufo.org 2026-12-16 — nothing canonical here
     xml = build_xml(routes)
     out = DIST / "sitemap.xml"
     out.write_text(xml, encoding="utf-8")

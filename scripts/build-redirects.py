@@ -97,7 +97,41 @@ SITE_PAGES_JSON = REPO / 'src/data/site-pages.json'
 # not re-authored as Astro routes. All redirect to /about/ per Phase
 # 04.1 CONTEXT.md §decisions "URL contract — site pages — Park".
 PARKED_UTILITIES = ('donate', 'embed', 'compare', 'stats')
-PARKED_TARGET = '/about/'
+PARKED_TARGET = 'https://realufo.org/about'
+# --- Phased 301-merge into realufo.org (2026-12-16) ---
+# Hector: all inflow grouped into realufo.org. Every canonical page route
+# 301s 1-to-1 to its native equivalent; this host keeps serving files
+# (PDFs/assets/api/feeds) only. Country archives live at /archive/<country>
+# on the apex (realufo repo worker/lib/countryArchives.ts).
+MERGE_TARGETS = {
+    '/': 'https://realufo.org/pursue',
+    '/aaro/': 'https://realufo.org/agency/aaro',
+    '/about/': 'https://realufo.org/about',
+    '/argentina/': 'https://realufo.org/archive/argentina',
+    '/brazil/': 'https://realufo.org/archive/brazil',
+    '/canada/': 'https://realufo.org/archive/canada',
+    '/chile/': 'https://realufo.org/archive/chile',
+    '/foia/': 'https://realufo.org/foia',
+    '/geipan/': 'https://realufo.org/archive/geipan',
+    '/glossary/': 'https://realufo.org/glossary',
+    '/italy/': 'https://realufo.org/archive/italy',
+    '/map/': 'https://realufo.org/map',
+    '/nara/': 'https://realufo.org/agency/nara',
+    '/nasa/': 'https://realufo.org/agency/nasa',
+    '/peru/': 'https://realufo.org/archive/peru',
+    '/search/': 'https://realufo.org/archive',
+    '/spain/': 'https://realufo.org/archive/spain',
+    '/stories/': 'https://realufo.org/cases',
+    '/timeline/': 'https://realufo.org/timeline',
+    '/uk/': 'https://realufo.org/archive/uk',
+    '/whatsnew/': 'https://realufo.org/releases',
+    # Live Astro routes that were never in URL-CONTRACT.txt:
+    '/nz/': 'https://realufo.org/archive/nz',
+    '/uruguay/': 'https://realufo.org/archive/uruguay',
+}
+# Site-page legacy .html targets that differ from the same-name apex page.
+SITE_PAGE_TARGETS = {'whatsnew': 'https://realufo.org/releases'}
+
 
 # AARO master case index legacy URL — the dedicated case-list page in
 # the old AARO archive. Redirects to the new /stories/aaro-overview/
@@ -268,7 +302,7 @@ def build_legacy_301_block() -> str:
         slug = entry.get('slug')
         if not slug:
             continue
-        rules.add(emit_rule(f'/{slug}.html', f'/{slug}/', 301))
+        rules.add(emit_rule(f'/{slug}.html', SITE_PAGE_TARGETS.get(slug, f'https://realufo.org/{slug}'), 301))
 
     # 3. Parked utilities — /<slug>.html → /about/
     for slug in PARKED_UTILITIES:
@@ -279,7 +313,7 @@ def build_legacy_301_block() -> str:
     rules.add(emit_rule('/aaro/details.html', moved.get('aaro-overview') or AARO_DETAILS_TARGET, 301))
 
     # 5. Legacy /search.html → /search/ (audit 2026-06-02 — Astro owns /search/).
-    rules.add(emit_rule('/search.html', '/search/', 301))
+    rules.add(emit_rule('/search.html', 'https://realufo.org/archive', 301))
 
     # Sentinel header — makes the section grep-able and self-documenting.
     sentinel = (
@@ -364,11 +398,28 @@ def render_redirects(routes: list[str]) -> str:
         lines.append(moved)
         lines.append('')
 
+    lines.append('# Phased 301-merge into realufo.org (2026-12-16) — every page route, both slash forms')
+    merged = dict(MERGE_TARGETS)
+    # Overview story routes come from stories.json movedTo (moved block above
+    # already emits them); keep them out of the generic loop below.
     for route in routes:
-        lines.append(emit_rule(route, route, 200))
+        if route.startswith('/stories/') and route != '/stories/':
+            continue
+        target = merged.pop(route, None)
+        if target:
+            lines.append(emit_rule(route, target, 301))
+            if route.endswith('/') and route != '/':
+                lines.append(emit_rule(route[:-1], target, 301))
+        else:
+            lines.append(emit_rule(route, route, 200))
+            if route.endswith('/') and route != '/':
+                lines.append(emit_rule(route[:-1], route, 301))
+    for route, target in sorted(merged.items()):
+        lines.append(emit_rule(route, target, 301))
         if route.endswith('/') and route != '/':
-            unslashed = route[:-1]
-            lines.append(emit_rule(unslashed, route, 301))
+            lines.append(emit_rule(route[:-1], target, 301))
+    # Unknown story slugs land on the case index, never a stale shell.
+    lines.append(emit_rule('/stories/*', 'https://realufo.org/cases', 301))
 
     # Phase 04.1 Plan 04.1-06 — legacy 301 block, driven by JSON manifests.
     lines.append('')
