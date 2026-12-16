@@ -276,6 +276,31 @@ done
 rm -f "$DIST"/stories/*/index.html
 echo "postbuild: removed merged page HTML from dist/ (301s to realufo.org own those URLs)"
 
+# The Astro Cloudflare adapter emits dist/_worker.js + _routes.json; the
+# worker intercepts every non-prerendered path and 404s it BEFORE _redirects
+# can fire (verified live 2026-12-16: /geipan/ and /stories/roswell/ 404ed
+# while prerendered /nz/ redirected). This host is static + redirects only
+# now, so the worker goes. Same for the PWA service worker: replace it with
+# a kill-switch so returning visitors drop the precached old site instead
+# of being served stale pages that no longer exist.
+rm -rf "$DIST/_worker.js" "$DIST/_routes.json"
+cat > "$DIST/sw.js" << 'SW'
+// Kill-switch service worker (2026-12-16 phased 301-merge): this host now
+// 301s every page to realufo.org. Drop all caches, unregister, and reload
+// open tabs so they follow the redirect instead of the precached old site.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    await self.registration.unregister();
+    const clients = await self.clients.matchAll({ type: "window" });
+    for (const client of clients) client.navigate(client.url);
+  })());
+});
+SW
+echo "postbuild: removed _worker.js/_routes.json, sw.js is now a kill-switch"
+
 # ============================================================
 # Plan 04-19 (D-12..D-17) — Pagefind cross-archive search index.
 #
