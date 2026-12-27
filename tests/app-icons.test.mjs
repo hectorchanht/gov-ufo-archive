@@ -2,6 +2,7 @@
 // A maskable icon may lose everything outside a circle of 40% of its width (W3C manifest safe zone).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -20,6 +21,7 @@ const iconsOf = {
   'scripts/copy-legacy-archives.sh': () =>
     JSON.parse(read('scripts/copy-legacy-archives.sh').match(/<< 'MANIFEST'\n([\s\S]*?)\nMANIFEST/)[1]).icons,
 };
+const file = (src) => src.split('?')[0];
 const maskable = (icons) => icons.filter((i) => /maskable/.test(i.purpose || ''));
 const regular = (icons) => icons.filter((i) => /any/.test(i.purpose || 'any'));
 
@@ -61,17 +63,26 @@ function reach(svg) {
   return max;
 }
 
-for (const [file, icons] of Object.entries(iconsOf)) {
-  test(`${file}: a maskable icon with its own file`, () => {
+for (const [source, icons] of Object.entries(iconsOf)) {
+  test(`${source}: a maskable icon with its own file`, () => {
     const mask = maskable(icons()), any = regular(icons());
     assert.ok(mask.length, 'no icon with purpose "maskable"');
     assert.ok(any.length, 'no regular icon');
     for (const m of mask) {
-      assert.ok(!any.some((a) => a.src === m.src), `${m.src} is also the regular icon`);
-      assert.ok(existsSync(new URL(`../public${m.src}`, import.meta.url)), `public${m.src} is missing: Pages would serve 404`);
-      assert.equal(read(`public${m.src}`), read(m.src.slice(1)), 'the root copy and the deployed copy differ');
-      const r = reach(read(`public${m.src}`));
-      assert.ok(r <= SAFE, `${m.src} reaches ${(r * 100).toFixed(1)}% from the centre, limit ${SAFE * 100}%`);
+      const path = file(m.src);
+      assert.ok(!any.some((a) => file(a.src) === path), `${path} is also the regular icon`);
+      assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), `public${path} is missing: Pages would serve 404`);
+      assert.equal(read(`public${path}`), read(path.slice(1)), 'the root copy and the deployed copy differ');
+      const r = reach(read(`public${path}`));
+      assert.ok(r <= SAFE, `${path} reaches ${(r * 100).toFixed(1)}% from the centre, limit ${SAFE * 100}%`);
+    }
+  });
+
+  // _headers caches /assets/* for a year as immutable, so a changed icon needs a new URL to reach anyone.
+  test(`${source}: icon URLs carry the hash of the file`, () => {
+    for (const { src } of icons()) {
+      const v = createHash('md5').update(read(`public${file(src)}`)).digest('hex').slice(0, 8);
+      assert.equal(src, `${file(src)}?v=${v}`);
     }
   });
 }

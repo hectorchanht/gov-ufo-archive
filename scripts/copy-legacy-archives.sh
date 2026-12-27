@@ -346,8 +346,8 @@ if [ ! -f "$DIST/manifest.webmanifest" ]; then
   "theme_color": "#0a0a0c",
   "background_color": "#0a0a0c",
   "icons": [
-    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "/assets/favicon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "/assets/favicon.svg?v=367897c8", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/assets/favicon-maskable.svg?v=f6aabaa4", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ]
 }
 MANIFEST
