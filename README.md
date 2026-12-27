@@ -1,162 +1,164 @@
-# realufo.org — every official UAP archive, in one place
+# realufo.org — 所有官方 UAP archive，匯聚一處
 
-**Live at [release.realufo.org](https://release.realufo.org/)** · official government UAP
-releases from 14 archives preserved side-by-side — offline-first, mobile-first, verbatim.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-The main archive — searchable U.S. records (PURSUE, AARO, FBI, CIA, NASA) with full text,
-page-cited topics, a release tracker and fact-checked case stories — is
-**[realufo.org](https://realufo.org)** ([source](https://github.com/hectorchanht/realufo)).
+**線上版本：[release.realufo.org](https://release.realufo.org/)** · 來自 14 個 archive 的官方政府 UAP
+releases，並列保存 — offline-first、mobile-first、一字不改。
 
-Built with **Astro 5** (static output) and deployed on **Cloudflare Pages**.
-Binary payloads (PDFs, videos) live on **GitHub Releases** + **Cloudflare R2**;
-search is **Pagefind**; every page ships a **service worker** so the archive
-keeps working with no network.
+主 archive — 可搜尋的美國紀錄（PURSUE、AARO、FBI、CIA、NASA），附全文、
+引用至頁的專題、release tracker 及經事實查核的個案故事 — 位於
+**[realufo.org](https://realufo.org)**（[source](https://github.com/hectorchanht/realufo)）。
+
+以 **Astro 5**（靜態輸出）建構，部署於 **Cloudflare Pages**。
+Binary 檔案（PDF、影片）存放於 **GitHub Releases** + **Cloudflare R2**；
+搜尋採用 **Pagefind**；每個頁面均附 **service worker**，故 archive
+在沒有網絡時仍可運作。
 
 ---
 
 ## Archives
 
-**4 ACTIVE** — rendered by Astro, wired into nav, footer, and search:
+**4 個 ACTIVE** — 由 Astro 渲染，已接入導覽列、頁尾及搜尋：
 
-| # | Archive | Source | Route |
+| # | Archive | 來源 | Route |
 | --: | --- | --- | --- |
 | 1 | **PURSUE — Department of War / Releases 01–06** | <https://www.war.gov/UFO/> | [`/`](https://release.realufo.org/) |
 | 2 | **AARO — All-domain Anomaly Resolution Office** | <https://www.aaro.mil/> | [`/aaro/`](https://release.realufo.org/aaro/) |
 | 3 | **NASA UAP Independent Study Team** | <https://science.nasa.gov/uap/> | [`/nasa/`](https://release.realufo.org/nasa/) |
 | 4 | **NARA — Project Blue Book + JFK + UAP** | <https://catalog.archives.gov/> | [`/nara/`](https://release.realufo.org/nara/) |
 
-**11 DORMANT** — full code + data + content-collection entries preserved in the
-repo; not linked from nav/footer/search yet, but direct-URL access still works.
-`nz` + `uruguay` are Astro-ported; the other 9 ship as git-tracked legacy HTML.
+**11 個 DORMANT** — 完整的程式碼 + 資料 + content-collection entry 均保留於
+repo；暫未由導覽列／頁尾／搜尋連結，但仍可直接以 URL 開啟。
+`nz` + `uruguay` 已移植至 Astro；其餘 9 個以 git 追蹤的 legacy HTML 形式發佈。
 
-| Archive | Source | Route |
+| Archive | 來源 | Route |
 | --- | --- | --- |
-| France — GEIPAN (CNES) | <https://www.cnes-geipan.fr/> | `/geipan/` |
-| UK — National Archives MoD files | <https://discovery.nationalarchives.gov.uk/> | `/uk/` |
-| Brazil — Força Aérea Brasileira | <https://www.fab.mil.br/> | `/brazil/` |
-| Chile — CEFAA / SEFAA (DGAC) | <https://www.sefaa.cl/> | `/chile/` |
-| Argentina — CEFAe | <https://www.argentina.gob.ar/fuerzaaerea/cefae> | `/argentina/` |
-| Canada — LAC / Project Magnet | <https://www.bac-lac.gc.ca/> | `/canada/` |
-| Italy — Aeronautica Militare | <https://www.aeronautica.difesa.it/> | `/italy/` |
-| NZ — NZ Defence Force | <https://www.nzdf.mil.nz/> | `/nz/` |
-| Peru — OIFAA (Fuerza Aérea) | <https://www.gob.pe/fap> | `/peru/` |
-| Spain — Ejército del Aire | <https://ejercitodelaire.defensa.gob.es/> | `/spain/` |
-| Uruguay — CRIDOVNI | <https://www.fau.mil.uy/> | `/uruguay/` |
+| 法國 — GEIPAN (CNES) | <https://www.cnes-geipan.fr/> | `/geipan/` |
+| 英國 — National Archives MoD 檔案 | <https://discovery.nationalarchives.gov.uk/> | `/uk/` |
+| 巴西 — Força Aérea Brasileira | <https://www.fab.mil.br/> | `/brazil/` |
+| 智利 — CEFAA / SEFAA (DGAC) | <https://www.sefaa.cl/> | `/chile/` |
+| 阿根廷 — CEFAe | <https://www.argentina.gob.ar/fuerzaaerea/cefae> | `/argentina/` |
+| 加拿大 — LAC / Project Magnet | <https://www.bac-lac.gc.ca/> | `/canada/` |
+| 意大利 — Aeronautica Militare | <https://www.aeronautica.difesa.it/> | `/italy/` |
+| 紐西蘭 — NZ Defence Force | <https://www.nzdf.mil.nz/> | `/nz/` |
+| 秘魯 — OIFAA (Fuerza Aérea) | <https://www.gob.pe/fap> | `/peru/` |
+| 西班牙 — Ejército del Aire | <https://ejercitodelaire.defensa.gob.es/> | `/spain/` |
+| 烏拉圭 — CRIDOVNI | <https://www.fau.mil.uy/> | `/uruguay/` |
 
-Cross-archive search lives at [`/search/`](https://release.realufo.org/search/).
-Re-activating a dormant archive is a 3-line edit (its slug into `Nav.astro`,
-`Footer.astro`, and `RootLayout.astro`).
+跨 archive 搜尋位於 [`/search/`](https://release.realufo.org/search/)。
+重新啟用 dormant archive 只需改 3 行（將其 slug 加入 `Nav.astro`、
+`Footer.astro` 及 `RootLayout.astro`）。
 
-Every archive shares the same visual language and control logic — a cinematic
-hero carousel of real declassified imagery, a headlines strip, and a
-filterable, sortable, paginated **evidence browser** that surfaces every
-artifact with full context (agency, location, incident date, VIRIN / DVIDS ID,
-redaction status, case status). Files served from the archive when present,
-falling back to the official source URL otherwise.
+所有 archive 共用同一套視覺語言及控制邏輯 — 由真實解密影像構成的
+電影感 hero carousel、頭條列，以及
+可篩選、可排序、分頁的 **evidence browser**，展示每一件
+artifact 及其完整脈絡（機構、地點、事件日期、VIRIN / DVIDS ID、
+遮蔽狀態、個案狀態）。檔案如存在於 archive，即由 archive 提供，
+否則退回官方來源 URL。
 
 ---
 
-## What's in the box
+## Repo 內容
 
 ```
 .
-├── src/                        # Astro source — the 4 ACTIVE archives + shared chrome
-│   ├── pages/                  # file-based routes
+├── src/                        # Astro 原始碼 — 4 個 ACTIVE archive + 共用 chrome
+│   ├── pages/                  # 以檔案為本的 route
 │   │   ├── index.astro         # wargov (/) — War.gov/PURSUE
 │   │   ├── aaro|nasa|nara/index.astro
-│   │   ├── nz|uruguay/index.astro          # dormant, but Astro-owned
-│   │   ├── stories/index.astro, [slug].astro   # curated cases (legacy-HTML extraction)
+│   │   ├── nz|uruguay/index.astro          # dormant，但由 Astro 負責
+│   │   ├── stories/index.astro, [slug].astro   # 精選個案（擷取自 legacy HTML）
 │   │   ├── search.astro                    # /search/ — Pagefind UI
-│   │   └── about|foia|glossary|map|timeline|whatsnew.astro   # 6 site-pages
-│   ├── layouts/                # RootLayout.astro (shell + tone map), BaseHead.astro (head + SW reg)
+│   │   └── about|foia|glossary|map|timeline|whatsnew.astro   # 6 個 site-page
+│   ├── layouts/                # RootLayout.astro（shell + tone map）、BaseHead.astro（head + SW 註冊）
 │   ├── components/             # Card, CatalogCard, Nav, Footer, HeroCarousel, Lightbox, StructuredData
 │   ├── scripts/                # invariants.ts, extractLegacyBody.ts, jsonldSchemas.ts
-│   ├── styles/                 # global.css + per-archive css
-│   ├── data/                   # stories.json, site-pages.json — nav/route manifests
-│   ├── content.config.ts       # Content Collections schema (15 archives)
-│   └── sw.ts                   # Workbox injectManifest source → dist/sw.js
+│   ├── styles/                 # global.css + 各 archive 的 css
+│   ├── data/                   # stories.json, site-pages.json — 導覽／route manifest
+│   ├── content.config.ts       # Content Collections schema（15 個 archive）
+│   └── sw.ts                   # Workbox injectManifest 原始碼 → dist/sw.js
 │
-├── data/                       # Content-collection payloads — data/<slug>.json (+ shards)
-├── public/                     # static passthrough → dist/ root (favicon, _headers, robots, runtime data mirror)
-├── legacy/                     # git-tracked pre-Astro HTML — 11 dormant archives + site-page sources
-├── scripts/                    # normalise / scrape / verify (Python + bash) — see below
-├── tests/                      # Playwright specs + visual baselines + fidelity samples
-├── slideshow/ slideshow-2/ 3/ 4/ 6/  # hero-carousel imagery for Releases 01–04 + 06 (R05 shipped none; git-tracked)
-├── bundles/                    # PDF/zip source bundles (mostly gitignored; restored via sync.sh)
+├── data/                       # Content-collection 資料 — data/<slug>.json（+ shard）
+├── public/                     # 靜態檔直通 → dist/ 根目錄（favicon、_headers、robots、runtime data mirror）
+├── legacy/                     # git 追蹤的 Astro 前 HTML — 11 個 dormant archive + site-page 原始檔
+├── scripts/                    # normalise / scrape / verify（Python + bash）— 見下文
+├── tests/                      # Playwright spec + 視覺 baseline + fidelity 樣本
+├── slideshow/ slideshow-2/ 3/ 4/ 6/  # Releases 01–04 + 06 的 hero-carousel 影像（R05 沒有提供；git 追蹤）
+├── bundles/                    # PDF/zip 來源 bundle（大多 gitignored；以 sync.sh 還原）
 │
-├── uap-data.csv                # ⭐ source-of-truth manifest (never hand-edit — CLAUDE.md §11)
-├── uap-release001.csv          # original Release 01 manifest (158 records)
+├── uap-data.csv                # ⭐ source-of-truth manifest（絕不手動編輯 — CLAUDE.md §11）
+├── uap-release001.csv          # 原始 Release 01 manifest（158 條紀錄）
 ├── astro.config.mjs            # Astro 5 + Cloudflare adapter + AstroPWA (injectManifest) + swRelocator
-├── package.json                # prebuild / build / postbuild pnpm scripts
-├── URL-CONTRACT.txt + _redirects   # canonical routes (drift-gated in CI)
-└── CLAUDE.md                   # master spec — read before changing anything
+├── package.json                # prebuild / build / postbuild 的 pnpm script
+├── URL-CONTRACT.txt + _redirects   # canonical route（CI 設有 drift gate）
+└── CLAUDE.md                   # 主規格 — 作任何改動前必讀
 ```
 
-> **Note:** the root-level per-archive directories (`aaro/`, `geipan/`, `uk/`, …)
-> are **local-only gitignored download caches** — zero git-tracked files, never
-> deployed. The shipped HTML for dormant archives lives in `legacy/<slug>/`.
+> **注意：**根目錄下各 archive 的資料夾（`aaro/`、`geipan/`、`uk/`……）
+> 是**只存在於本機、已 gitignored 的下載 cache** — 沒有任何 git 追蹤的檔案，絕不
+> 部署。Dormant archive 實際發佈的 HTML 位於 `legacy/<slug>/`。
 
 ---
 
-## Quick start
+## 快速開始
 
 ```bash
 git clone https://github.com/hectorchanht/gov-ufo-archive
-cd gov-ufo-archive          # local folder may be named war-gov-ufo-release (historical)
+cd gov-ufo-archive          # 本機資料夾或名為 war-gov-ufo-release（歷史原因）
 
-pnpm install                # Node 22.x + pnpm 9.15.9 (both version-pinned)
-pnpm dev                    # http://localhost:4321 — Astro dev server, hot reload
+pnpm install                # Node 22.x + pnpm 9.15.9（兩者均固定版本）
+pnpm dev                    # http://localhost:4321 — Astro dev server，hot reload
 ```
 
-Build the full deploy artifact locally:
+在本機 build 完整的 deploy artifact：
 
 ```bash
 pnpm build                  # prebuild → astro build → postbuild
-pnpm preview                # serve dist/ exactly as Cloudflare Pages will
+pnpm preview                # 以與 Cloudflare Pages 完全相同的方式提供 dist/
 ```
 
-`pnpm build` runs three stages:
+`pnpm build` 分三個階段執行：
 
-1. **`prebuild`** — `python3 scripts/normalize-csv.py` parses `uap-data.csv`
-   (source of truth), rewrites PDF/video URLs to Cloudflare R2, emits
-   `data/wargov.json` + shards.
-2. **`astro build`** — renders the 4 active archives from content collections
-   into `dist/` (`output: 'static'`, no SSR).
-3. **`postbuild`** — `bash scripts/copy-legacy-archives.sh` runs Pagefind over
-   `dist/`, copies the 11 dormant archives' git-tracked legacy HTML into
-   `dist/<slug>/` (via `git ls-files`, so gitignored PDFs/videos are never
-   copied), and builds the sitemap. Enforces the CF Pages 25 MiB/file limit.
+1. **`prebuild`** — `python3 scripts/normalize-csv.py` 解析 `uap-data.csv`
+   （source of truth），將 PDF／影片 URL 改寫至 Cloudflare R2，並輸出
+   `data/wargov.json` + shard。
+2. **`astro build`** — 由 content collections 將 4 個 active archive 渲染
+   至 `dist/`（`output: 'static'`，沒有 SSR）。
+3. **`postbuild`** — `bash scripts/copy-legacy-archives.sh` 對 `dist/` 執行
+   Pagefind，將 11 個 dormant archive 以 git 追蹤的 legacy HTML 複製至
+   `dist/<slug>/`（經 `git ls-files`，故 gitignored 的 PDF／影片絕不會
+   被複製），並建立 sitemap。強制執行 CF Pages 每檔 25 MiB 上限。
 
-### Populate the bulky local mirror (optional)
+### 填充龐大的本機 mirror（可選）
 
-Binary payloads are excluded from Git and served from GitHub Releases + R2 in
-production. To pull a full local copy of PDFs/videos:
+Binary 檔案不納入 Git，在 production 由 GitHub Releases + R2
+提供。如要下載 PDF／影片的完整本機副本：
 
 ```bash
-pip install curl_cffi        # only non-stdlib dependency (Akamai TLS impersonation)
-./scripts/sync.sh            # interactive picker; idempotent — skips what's on disk
+pip install curl_cffi        # 唯一的非 stdlib 依賴（Akamai TLS impersonation）
+./scripts/sync.sh            # 互動式選單；idempotent — 略過磁碟上已有的檔案
 ```
 
-Selective flags:
+可選 flag：
 
 ```bash
-./scripts/sync.sh --all          # full run
-./scripts/sync.sh --aaro-only    # one archive only (replace slug)
-./scripts/sync.sh --no-videos    # skip the multi-gig videos
-./scripts/sync.sh --no-build     # download only
+./scripts/sync.sh --all          # 完整執行
+./scripts/sync.sh --aaro-only    # 只處理一個 archive（替換 slug）
+./scripts/sync.sh --no-videos    # 略過多 GB 的影片
+./scripts/sync.sh --no-build     # 只下載
 ```
 
 ---
 
-## How it works
+## 運作方式
 
-**Static site, no hydration framework.** Zero React/Vue/Svelte. All
-interactivity is `<script is:inline>` vanilla JS following the CLAUDE.md §7
-invariants (lightbox, hamburger nav, `/`-focuses-search, filter/sort, `?q=`
-persistence). Cards are pre-rendered — the archive stays viewable with JS
-disabled and offline.
+**靜態網站，沒有 hydration framework。** 零 React/Vue/Svelte。所有
+互動均為 `<script is:inline>` vanilla JS，遵循 CLAUDE.md §7
+invariant（lightbox、hamburger 導覽、`/` 聚焦搜尋、篩選／排序、`?q=`
+持久保存）。Card 均預先渲染 — 停用 JS 或離線時，archive 仍可
+瀏覽。
 
-### Data pipeline
+### 資料 pipeline
 
 ```
 uap-data.csv ──(prebuild)──► scripts/normalize-csv.py ──► data/wargov.json (+shards)
@@ -174,126 +176,126 @@ per-archive JSON  ◄──(normalize-<slug>.py)               │
                                     wrangler pages deploy dist/  ──►  Cloudflare Pages
 ```
 
-- **Content collections** (`src/content.config.ts`) define one collection per
-  archive slug. `.strict()` Zod schemas — an unknown field is a hard build
-  failure, not a silent drop. **No `z.transform()`/`z.preprocess()`** anywhere,
-  so smart quotes / em-dashes / accents round-trip byte-exact (content-fidelity
-  guard, verified by a 115-sample test).
-- **Search** — Pagefind indexes only pages carrying `data-pagefind-body` (the 4
-  active archives); dormant pages emit `data-pagefind-ignore`.
-- **Offline** — `@vite-pwa/astro` with `injectManifest` compiles `src/sw.ts`
-  (Workbox 7, 5 runtime-cache tiers). Registration is hand-rolled in
-  `BaseHead.astro` with `updateViaCache: 'none'` (kill-switch invariant).
+- **Content collections**（`src/content.config.ts`）為每個 archive slug
+  定義一個 collection。採用 `.strict()` Zod schema — 未知欄位會令 build
+  硬性失敗，而非靜默丟棄。任何地方均**不使用 `z.transform()`/`z.preprocess()`**，
+  故彎引號、em-dash 及重音符號均可 byte-exact 往返（content-fidelity
+  guard，由 115 個樣本的測試驗證）。
+- **搜尋** — Pagefind 只索引帶有 `data-pagefind-body` 的頁面（4 個
+  active archive）；dormant 頁面輸出 `data-pagefind-ignore`。
+- **離線** — `@vite-pwa/astro` 以 `injectManifest` 編譯 `src/sw.ts`
+  （Workbox 7，5 層 runtime cache）。註冊程式在
+  `BaseHead.astro` 內手寫，並設 `updateViaCache: 'none'`（kill-switch invariant）。
 
-### `scripts/` inventory
+### `scripts/` 清單
 
-Surviving (Astro-era): `normalize-*.py` (content-collection writers),
-`copy-legacy-archives.sh` (postbuild), `build-redirects.py` (URL-contract drift
-gate), `dl-*.sh` + `scrape-*.py` + `spider.py` (local sync / Phase 5 scrape),
-`verify-*.{py,sh}` (CI gates), `sync.sh` (interactive sync entry).
+保留（Astro 時代）：`normalize-*.py`（content-collection writer）、
+`copy-legacy-archives.sh`（postbuild）、`build-redirects.py`（URL-contract drift
+gate）、`dl-*.sh` + `scrape-*.py` + `spider.py`（本機 sync／Phase 5 scrape）、
+`verify-*.{py,sh}`（CI gate）、`sync.sh`（互動式 sync 入口）。
 
-Retired by Plan 04-20 (CI-enforced absent via `scripts/verify-python-retired.sh`):
-the old `build-wargov.py`, `build-details.py`, `sync-nav.py`, `sync-footer.py`,
-`parse-aaro.py`, and the per-archive `build-*.py` HTML generators — Astro +
-content collections replaced them. See
-`.planning/decisions/python-build-retired.md`.
+已由 Plan 04-20 退役（CI 經 `scripts/verify-python-retired.sh` 強制確保不存在）：
+舊有的 `build-wargov.py`、`build-details.py`、`sync-nav.py`、`sync-footer.py`、
+`parse-aaro.py`，以及各 archive 的 `build-*.py` HTML generator — 已由 Astro +
+content collections 取代。見
+`.planning/decisions/python-build-retired.md`。
 
 ---
 
-## Continuous integration (`.github/workflows/`)
+## 持續整合（`.github/workflows/`）
 
-| Workflow | Trigger | Job |
+| Workflow | 觸發 | 工作 |
 | --- | --- | --- |
-| `deploy-cf-pages.yml` | push to `main`, manual | `pnpm build` → `wrangler pages deploy dist/` (fallback deploy path). |
-| `lighthouse.yml` | push / PR on site paths | Lighthouse CI Core Web Vitals + a11y + SEO. Config `.lighthouserc.json`. |
-| `links.yml` | push, PR, weekly | [lychee] broken-link check. Ignored hosts in `.lycheeignore`. |
-| `quality-gates.yml` | (matrix; `deployment_status` trigger currently disabled) | fidelity / tone-colours / redirects / mobile-Lighthouse budget gates. |
-| `r2-sync.yml` | manual / path-scoped | mirror binaries to Cloudflare R2 (`assets.realufo.org`). |
-| `scrape.yml` | weekly + manual | re-scrape dormant sources (Phase 5 scope — pending rewrite). |
+| `deploy-cf-pages.yml` | push 至 `main`、手動 | `pnpm build` → `wrangler pages deploy dist/`（後備 deploy 途徑）。 |
+| `lighthouse.yml` | 涉及網站路徑的 push / PR | Lighthouse CI Core Web Vitals + a11y + SEO。設定檔 `.lighthouserc.json`。 |
+| `links.yml` | push、PR、每週 | [lychee] 失效連結檢查。忽略的 host 列於 `.lycheeignore`。 |
+| `quality-gates.yml` | （matrix；`deployment_status` trigger 目前停用） | fidelity / tone-colours / redirects / 流動版 Lighthouse budget gate。 |
+| `r2-sync.yml` | 手動／限定路徑 | 將 binary 鏡像至 Cloudflare R2（`assets.realufo.org`）。 |
+| `scrape.yml` | 每週 + 手動 | 重新 scrape dormant 來源（Phase 5 範圍 — 待重寫）。 |
 
-Secrets used in CI: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
-`CLOUDFLARE_R2_ACCESS_KEY`, `CLOUDFLARE_R2_SECRET_KEY`, `LHCI_GITHUB_APP_TOKEN`.
+CI 使用的 secret：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、
+`CLOUDFLARE_R2_ACCESS_KEY`、`CLOUDFLARE_R2_SECRET_KEY`、`LHCI_GITHUB_APP_TOKEN`。
 
 ---
 
 ## Hosting
 
-**Cloudflare Pages** (project `realufo`, production branch `main`). Build
-command `pnpm build`, output `dist/`. Custom domain `release.realufo.org`; per-deploy
-previews at `https://<sha>.realufo.pages.dev/`. The apex `realufo.org` is served
-by the separate `realufo-superpower` Cloudflare Worker (route `realufo.org/*`),
-not by this repo.
+**Cloudflare Pages**（project `realufo`，production branch `main`）。Build
+指令 `pnpm build`，輸出 `dist/`。自訂域名 `release.realufo.org`；每次 deploy 的
+預覽位於 `https://<sha>.realufo.pages.dev/`。Apex `realufo.org` 由
+另一個 `realufo-superpower` Cloudflare Worker 提供（route `realufo.org/*`），
+並非由此 repo 提供。
 
-**Binary CDN.** Committed images stay in Git (small, frequently shown). PDFs and
-videos are excluded (`.gitignore` §5.2: any file > 100 MB, all PDF dirs, all
-video dirs) and served from:
+**Binary CDN。** 已 commit 的圖片留在 Git（體積小、經常顯示）。PDF 及
+影片均排除（`.gitignore` §5.2：任何 > 100 MB 的檔案、所有 PDF 資料夾、所有
+影片資料夾），並由以下途徑提供：
 
-- **GitHub Releases** — `videos-v1` (mp4), `pdfs-v1` (PDFs), plus per-archive
-  tags. URL pattern:
-  `https://github.com/hectorchanht/gov-ufo-archive/releases/download/<tag>/<file>`.
-- **Cloudflare R2** — bucket `realufo`, served via `assets.realufo.org`. Used
-  for the 4 active archives' binaries and >2 GB overflow.
+- **GitHub Releases** — `videos-v1`（mp4）、`pdfs-v1`（PDF），以及各 archive 的
+  tag。URL 格式：
+  `https://github.com/hectorchanht/gov-ufo-archive/releases/download/<tag>/<file>`。
+- **Cloudflare R2** — bucket `realufo`，經 `assets.realufo.org` 提供。用於
+  4 個 active archive 的 binary 及 >2 GB 的超額檔案。
 
-Any asset not present locally renders with a `SOURCE` badge linking to the
-official URL. Images use `<img onerror>` to fall back automatically; video uses
-two `<source>` children (local + remote). The HTML never has to change — the
-manifest is regenerated from current disk/R2 state on every build.
+本機沒有的 asset 會以 `SOURCE` badge 顯示，並連結至
+官方 URL。圖片以 `<img onerror>` 自動退回；影片則使用
+兩個 `<source>` 子元素（本機 + 遠端）。HTML 從不需要更改 —
+每次 build 均根據磁碟／R2 的現況重新產生 manifest。
 
 ---
 
-## Why two scrape strategies?
+## 為何採用兩種 scrape 策略？
 
-| Source | Why it's hard | What we use |
+| 來源 | 難處 | 採用方法 |
 | --- | --- | --- |
-| `www.war.gov`, `www.aaro.mil` | Akamai TLS fingerprinting blocks `curl`/`wget`/`requests`. | `curl_cffi` (Chrome TLS impersonation), Wayback fallback. |
-| `cdn.dvidshub.net`, AARO cloudfront | Public CDN. | Direct `curl`. |
-| `discovery.nationalarchives.gov.uk` | Official Discovery JSON API. | Direct paged JSON. |
-| `cnes-geipan.fr`, `sefaa.cl`, `fab.mil.br`, … | Plain HTML, sometimes Cloudflare-fronted. | `spider.py` (BFS crawl + rate limit). |
+| `www.war.gov`, `www.aaro.mil` | Akamai TLS fingerprinting 封鎖 `curl`/`wget`/`requests`。 | `curl_cffi`（Chrome TLS impersonation），以 Wayback 作後備。 |
+| `cdn.dvidshub.net`、AARO cloudfront | 公開 CDN。 | 直接 `curl`。 |
+| `discovery.nationalarchives.gov.uk` | 官方 Discovery JSON API。 | 直接讀取分頁 JSON。 |
+| `cnes-geipan.fr`, `sefaa.cl`, `fab.mil.br`, … | 純 HTML，部分前置 Cloudflare。 | `spider.py`（BFS crawl + rate limit）。 |
 
-If `curl_cffi` still gets 403 from war.gov you're probably on a known
-data-center / VPN IP that Akamai blocks — run from a residential connection.
-
----
-
-## Page features (every archive)
-
-- **Cinematic hero carousel** rotating through declassified imagery and videos.
-- **Headlines strip** — the mission distilled into 4–6 cards.
-- **Evidence browser** — type tabs, sort by status/title/date/agency, filter by
-  region/agency/case-status/redaction, full-text search, 12/24/48/96 per page,
-  paginated.
-- **Full context per asset** — agency, incident date & location, release date,
-  VIRIN, DVIDS ID, PDF/video pairings, alt text, case-status badge.
-- **Click-to-preview lightbox** — images, videos, audio, PDFs open in-place;
-  `Esc` closes, ←/→ navigate, swipe on mobile.
-- **`LOCAL` / `SOURCE` badges** so it's always clear whether a file is on the
-  archive or links to the official URL.
-- **Cross-archive search** at `/search/` with `?q=` deep links and `/` hotkey.
+若 `curl_cffi` 仍從 war.gov 收到 403，所用 IP 很可能屬於 Akamai 封鎖的已知
+data-center／VPN IP — 請改由住宅網絡執行。
 
 ---
 
-## Notes & limits
+## 頁面功能（所有 archive）
 
-- **Public-domain attribution per jurisdiction** — US 17 U.S.C. § 105, UK OGL
-  v3, France Loi 78-753, Brazil LAI 12.527/2011, Chile 20.285, Argentina
-  27.275, Italy D.lgs. 33/2013, Spain 19/2013, Uruguay 18.381. Content
-  reproduced verbatim from the original publications.
-- **Releases 03–06** (war.gov, 12 Jun – 18 Sep 2026) added 228 rows (72 + 40 +
-  41 + 75). All linked PDFs and videos are on R2. Files over wrangler's 300 MiB
-  single-PUT cap (e.g. `DOD_111764796.mp4` ≈ 2.99 GiB, `DOD_111985823.mp4`
-  ≈ 765 MiB) go up by S3 multipart with the aws CLI. Ingest recipe:
-  `.agents/skills/wargov-release-ingest/SKILL.md`.
-- Some AARO PDFs/images were never archived by the Wayback Machine and no longer
-  resolve from aaro.mil directly (Akamai) — they show a `SOURCE` badge; the
-  click-through may 403.
+- **電影感 hero carousel**，輪播解密影像及影片。
+- **頭條列** — 以 4–6 張 card 濃縮任務重點。
+- **Evidence browser** — 類型 tab，按狀態／標題／日期／機構排序，按
+  地區／機構／個案狀態／遮蔽情況篩選，全文搜尋，每頁 12/24/48/96 項，
+  並設分頁。
+- **每件 asset 均附完整脈絡** — 機構、事件日期及地點、發佈日期、
+  VIRIN、DVIDS ID、PDF／影片配對、alt text、個案狀態 badge。
+- **Click 即預覽的 lightbox** — 圖片、影片、音訊、PDF 均在原位開啟；
+  `Esc` 關閉，←/→ 切換，流動裝置可 swipe。
+- **`LOCAL`／`SOURCE` badge**，清楚顯示檔案是存於
+  archive，抑或連結至官方 URL。
+- **跨 archive 搜尋**位於 `/search/`，支援 `?q=` deep link 及 `/` 快捷鍵。
 
 ---
 
-## License
+## 備註及限制
 
-Code in `scripts/` and `src/`: MIT.
-Archived content: each source's national public-domain regime (see above).
+- **按司法管轄區標明公有領域歸屬** — 美國 17 U.S.C. § 105、英國 OGL
+  v3、法國 Loi 78-753、巴西 LAI 12.527/2011、智利 20.285、阿根廷
+  27.275、意大利 D.lgs. 33/2013、西班牙 19/2013、烏拉圭 18.381。內容
+  均按原始刊物一字不改地轉載。
+- **Releases 03–06**（war.gov，2026 年 6 月 12 日 – 9 月 18 日）新增 228 行（72 + 40 +
+  41 + 75）。所有連結的 PDF 及影片均已在 R2。超出 wrangler 單次 PUT 300 MiB
+  上限的檔案（例如 `DOD_111764796.mp4` ≈ 2.99 GiB、`DOD_111985823.mp4`
+  ≈ 765 MiB）以 aws CLI 經 S3 multipart 上載。Ingest 步驟：
+  `.agents/skills/wargov-release-ingest/SKILL.md`。
+- 部分 AARO PDF／圖片從未獲 Wayback Machine 存檔，亦已無法
+  直接由 aaro.mil 取得（Akamai）— 這些項目顯示 `SOURCE` badge；
+  點擊後可能出現 403。
 
-## Contact
+---
+
+## 授權條款
+
+`scripts/` 及 `src/` 內的程式碼：MIT。
+存檔內容：各來源所屬國家的公有領域制度（見上文）。
+
+## 聯絡
 
 - hello@realufo.org
