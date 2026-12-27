@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "prebuild": "python3 scripts/normalize-csv.py",
+    "test:icons": "node --test tests/app-icons.test.mjs",
+    "prebuild": "node --test tests/app-icons.test.mjs && python3 scripts/normalize-csv.py",
     "postbuild": "bash scripts/copy-legacy-archives.sh"
   },
   "devDependencies": {

@@ -152,6 +152,7 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           { src: '/assets/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: '/assets/favicon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
         ],
       },
 

@@ -2,11 +2,11 @@
   <!-- Dark space backdrop -->
   <rect width="64" height="64" fill="#0a0a0c"/>
   <!-- Faint star field -->
-  <circle cx="8"  cy="12" r="0.6" fill="#e8e3d8" opacity="0.55"/>
-  <circle cx="56" cy="10" r="0.5" fill="#e8e3d8" opacity="0.45"/>
+  <circle cx="11" cy="13" r="0.6" fill="#e8e3d8" opacity="0.55"/>
+  <circle cx="52" cy="12" r="0.5" fill="#e8e3d8" opacity="0.45"/>
   <circle cx="50" cy="22" r="0.4" fill="#e8e3d8" opacity="0.4"/>
   <circle cx="14" cy="48" r="0.5" fill="#e8e3d8" opacity="0.4"/>
-  <circle cx="54" cy="54" r="0.5" fill="#e8e3d8" opacity="0.45"/>
+  <circle cx="51" cy="53" r="0.5" fill="#e8e3d8" opacity="0.45"/>
   <!-- Saucer shadow on ground plane -->
   <ellipse cx="32" cy="50" rx="20" ry="2.2" fill="#000" opacity="0.5"/>
   <!-- Lower disk under-belly -->
