@@ -11,6 +11,7 @@ on:
       - 'pnpm-lock.yaml'
       - '.github/workflows/lighthouse.yml'
       - '.lighthouserc.json'
+      - 'tests/lighthouse-config.test.mjs'
   pull_request:
     paths:
       - 'src/**'
@@ -38,16 +39,10 @@ jobs:
       - name: Build Astro site
         run: pnpm build
 
-      - name: Serve built dist/
-        run: |
-          # Serve the Astro build output, not the repo root (Phase 4 migration:
-          # repo root no longer has index.html — it lives in src/pages/index.astro
-          # and ships to dist/ via pnpm build). 2026-05-29 fix.
-          cd dist && python3 -m http.server 8000 &
-          for i in $(seq 1 30); do
-            curl -fs http://localhost:8000/ > /dev/null && break
-            sleep 1
-          done
+      # Lighthouse CI serves dist/ itself (staticDistDir) and audits the HTML pages
+      # it finds there, so no port or page list can drift from the build.
+      - name: Check the config against the build
+        run: node --test tests/lighthouse-config.test.mjs
 
       - name: Run Lighthouse CI
         # 2026-05-29 — switched from `npm install --no-save @lhci/cli@0.14.x`
