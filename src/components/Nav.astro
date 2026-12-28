@@ -448,6 +448,25 @@ const brand = BRAND[archiveSlug] ?? BRAND.wargov!;
   })();
 </script>
 
+<script>
+  // Placement only. The controller above owns opening and closing; `hidden` on the panel is its one visible state.
+  // Below 720px the panel is `position: static` (a section of the drawer), so left/top do nothing there.
+  import { floatAt } from '../scripts/floatAt';
+
+  for (const li of document.querySelectorAll('.nav-dropdown')) {
+    const trigger = li.querySelector<HTMLElement>('.nav-dropdown-trigger');
+    const panel = li.querySelector<HTMLElement>('.nav-dropdown-panel');
+    if (!trigger || !panel) continue;
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      stop?.();
+      stop = panel.hidden ? undefined : floatAt(trigger, panel);
+    };
+    new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  }
+</script>
+
 <style>
   /* Component-scoped tweaks layered atop global.css's .header-wrap / .nav-* base.
      Mobile-first: the global stylesheet covers most layout; this block adds

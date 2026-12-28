@@ -255,7 +255,7 @@ nav.primary a[aria-current="page"] {
  * them. The new controller in Nav.astro toggles `hidden` + `aria-expanded`
  * with a single-open invariant.
  *
- * CSS now owns ONLY positioning + presentation — never visibility logic.
+ * CSS now owns ONLY presentation: Floating UI (src/scripts/floatAt.ts) places the panel.
  */
 /* Defence-in-depth — make sure the dropdown panel honours the [hidden] attribute
    even when an ancestor rule (e.g. nav.primary > ul, display:flex) would otherwise
@@ -268,10 +268,11 @@ nav.primary a[aria-current="page"] {
 
 .nav-dropdown-panel {
   position: absolute;
-  top: 100%;
-  right: 0;                  /* right-align to avoid viewport overflow */
+  top: 0;                    /* start position only: src/scripts/floatAt.ts places it */
+  left: 0;
   min-width: 220px;
-  width: fit-content;
+  width: max-content;
+  max-width: calc(100vw - 16px);
   background: var(--panel);
   border: 1px solid var(--rule-strong);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
@@ -348,6 +349,7 @@ nav.primary a[aria-current="page"] {
     border: 0;
     padding: 0;
     background: transparent;
+    width: auto;
     min-width: 0;
     max-width: none;
   }
