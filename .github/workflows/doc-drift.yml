@@ -1,0 +1,21 @@
+name: Doc drift
+
+# The docs and workflows name only files that exist (tests/doc-drift.test.mjs).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  doc-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/doc-drift.test.mjs
