@@ -321,8 +321,8 @@ pnpm exec pagefind --site dist
 # ============================================================
 # SEO infra (audit-driven 2026-06-02) — sitemap.xml + PWA manifest.
 #
-# build-sitemap.py reads URL-CONTRACT.txt (single source of truth) and
-# emits dist/sitemap.xml listing every canonical realufo.org route.
+# build-sitemap.py emits an empty dist/sitemap.xml: every page route here
+# redirects to realufo.org since 2026-12-16.
 # robots.txt ships from public/robots.txt (Astro auto-copies that dir
 # to dist/ at build time — no postbuild work required).
 #
