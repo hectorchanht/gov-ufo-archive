@@ -122,7 +122,7 @@ Test the controls in a browser (`pnpm build` deletes the page HTML at the end, s
 ```bash
 pnpm exec astro build
 python3 -m http.server 4329 --directory dist &
-PREVIEW_URL=http://localhost:4329 pnpm exec playwright test -c tests/playwright.config.ts kit-controls
+PREVIEW_URL=http://localhost:4329 pnpm exec playwright test -c tests/playwright.config.ts kit-controls lightbox pagination
 ```
 
 `pnpm build` runs three stages:
@@ -215,7 +215,7 @@ content collections replaced them. See
 | Workflow | Trigger | Job |
 | --- | --- | --- |
 | `deploy-cf-pages.yml` | push to `main`, manual | `pnpm build` → `wrangler pages deploy dist/` (fallback deploy path). |
-| `kit-controls.yml` | push on site paths | Playwright at 320px: the `@dawn-studio/components` filter, selects, search and archive viewer. |
+| `kit-controls.yml` | push on site paths | Playwright at 320px: the `@dawn-studio/components` filter, selects, search and archive viewer. On desktop: the viewer and the pagination. |
 | `lighthouse.yml` | push / PR on site paths | Lighthouse CI Core Web Vitals + a11y + SEO. Config `.lighthouserc.json`. |
 | `links.yml` | push, PR, weekly | [lychee] broken-link check. Ignored hosts in `.lycheeignore`. |
 | `quality-gates.yml` | (matrix; `deployment_status` trigger currently disabled) | fidelity / tone-colours / redirects / mobile-Lighthouse budget gates. |

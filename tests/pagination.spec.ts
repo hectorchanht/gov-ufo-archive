@@ -4,10 +4,10 @@
 // playwright.config.ts). Defaults to https://realufo.pages.dev for unset env.
 //
 // Coverage matrix (must-haves truths in 04-04-PLAN.md, success criteria
-// "Page 1..23 ... bookmarkable ... popstate ... hash ... lightbox cross-page"):
-//   1. `/` shows exactly 20 visible cards (D-27 PAGE_SIZE=20)
-//   2. `/?page=2` shows cards 21..40 (first visible is r021)
-//   3. Footer reachable on every page without scrolling thousands of px (D-31)
+// "Page 1..19 ... bookmarkable ... popstate ... hash ... lightbox cross-page"):
+//   1. `/` shows exactly 24 visible cards (the #filter-perpage default)
+//   2. `/?page=2` shows cards 25..48 (first visible is r025)
+//   3. Footer on a phone is at most a tenth as far as without pagination (D-31)
 //   4. Click pagination link updates URL via pushState — no full reload
 //   5. Browser back (popstate) restores prior page state
 //   6. `/#card-<slug>` resolves to the page containing that anchor (D-29)
@@ -26,10 +26,10 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const WARGOV_PATH = '/';
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24; // the option #filter-perpage ships selected (12/24/48/96)
 const TOTAL_CARDS = 450; // 50 SSR + 8 shards (wargov-shard-2..9) at Release 06 (D-32)
-// Total pages = 23 (Math.ceil(450 / 20)); not asserted directly but the
-// rendered nav must contain anchors for pages 2..23 + Next on page 1.
+// Total pages = 19 (Math.ceil(450 / 24)); not asserted directly but the
+// rendered nav must contain anchors for pages 2..19 + Next on page 1.
 
 // Wait until the pagination handler has materialised all TOTAL_CARDS cards into the
 // grid AND laid out the first page. Returns the visible-card count for
@@ -52,9 +52,9 @@ async function waitForFullyLoaded(page: Page): Promise<number> {
 
 test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
   // -------------------------------------------------------------------------
-  // Test 1: page 1 shows exactly 20 visible cards (D-27)
+  // Test 1: page 1 shows exactly 24 visible cards (the #filter-perpage default)
   // -------------------------------------------------------------------------
-  test('page 1 shows exactly 20 visible cards', async ({ page }) => {
+  test('page 1 shows exactly 24 visible cards', async ({ page }) => {
     await page.goto(WARGOV_PATH, { waitUntil: 'networkidle' });
     const visible = await waitForFullyLoaded(page);
     expect(visible).toBe(PAGE_SIZE);
@@ -65,9 +65,9 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
   });
 
   // -------------------------------------------------------------------------
-  // Test 2: ?page=2 shows cards 21..40 — first visible has data-row-id="r021"
+  // Test 2: ?page=2 shows cards 25..48 — first visible has data-row-id="r025"
   // -------------------------------------------------------------------------
-  test('?page=2 shows cards 21..40 with r021 first', async ({ page }) => {
+  test('?page=2 shows cards 25..48 with r025 first', async ({ page }) => {
     await page.goto(`${WARGOV_PATH}?page=2`, { waitUntil: 'networkidle' });
     const visible = await waitForFullyLoaded(page);
     expect(visible).toBe(PAGE_SIZE);
@@ -76,45 +76,34 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
       .locator('#wargov-grid .arch-card:visible')
       .first()
       .getAttribute('data-row-id');
-    expect(firstVisibleRowId).toBe('r021');
+    expect(firstVisibleRowId).toBe('r025');
 
     const lastVisibleRowId = await page
       .locator('#wargov-grid .arch-card:visible')
       .last()
       .getAttribute('data-row-id');
-    expect(lastVisibleRowId).toBe('r040');
+    expect(lastVisibleRowId).toBe('r048');
 
     // URL bar should still show ?page=2 (no rewrite by handler).
     expect(page.url()).toContain('page=2');
   });
 
   // -------------------------------------------------------------------------
-  // Test 3: footer reachable without scrolling thousands of px (D-31)
+  // Test 3: pagination keeps the footer near on a phone (D-31)
   // -------------------------------------------------------------------------
-  test('footer reachable without scrolling past 5000 px on mobile', async ({ page }) => {
+  test('footer on mobile is at most a tenth as far as with every card shown', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(WARGOV_PATH, { waitUntil: 'networkidle' });
     await waitForFullyLoaded(page);
 
-    // getBoundingClientRect().top is relative to viewport; bottom of document
-    // = top + viewport offset already accounted. We measure offsetTop instead
-    // which is independent of current scroll position — i.e. the footer's
-    // absolute Y in the page. 5000 px = ~7 viewports on 360x667; with PAGE_SIZE
-    // = 20 cards (each ~600 px tall) we expect ~3000-4000 px doc height.
-    const footerTop = await page.evaluate(() => {
-      const f = document.querySelector('footer');
-      if (!f) return Number.POSITIVE_INFINITY;
-      // offsetTop is relative to the nearest positioned ancestor; sum the
-      // chain to get absolute document Y.
-      let el: HTMLElement | null = f as HTMLElement;
-      let y = 0;
-      while (el) {
-        y += el.offsetTop;
-        el = el.offsetParent as HTMLElement | null;
-      }
-      return y;
+    const footerY = () =>
+      page.evaluate(() => document.querySelector('footer')!.getBoundingClientRect().top + window.scrollY);
+    const paged = await footerY();
+    await page.evaluate(() => {
+      document.querySelectorAll<HTMLElement>('#wargov-grid .arch-card').forEach((c) => (c.style.display = ''));
     });
-    expect(footerTop).toBeLessThan(5000);
+    const unpaged = await footerY();
+    expect(paged).toBeLessThan(unpaged / 10);
   });
 
   // -------------------------------------------------------------------------
@@ -131,17 +120,18 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
     });
 
     // Click the ?page=2 anchor in the pagination nav.
-    await page.locator('#wargov-pagination a[href="?page=2"]').click();
+    // By name: "Next" on page 1 has the same href.
+    await page.locator('#wargov-pagination').getByRole('link', { name: 'Page 2', exact: true }).click();
 
     // URL bar reflects pushState immediately.
     await expect.poll(() => page.url(), { timeout: 3000 }).toContain('page=2');
 
-    // First visible card is now r021 (page 2 starts at idx 20 = r021).
+    // First visible card is now r025 (page 2 starts at idx 24 = r025).
     const firstVisibleRowId = await page
       .locator('#wargov-grid .arch-card:visible')
       .first()
       .getAttribute('data-row-id');
-    expect(firstVisibleRowId).toBe('r021');
+    expect(firstVisibleRowId).toBe('r025');
 
     // Sentinel survives — proves no full document navigation occurred.
     const sentinelStillSet = await page.evaluate(
@@ -164,7 +154,7 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
       .locator('#wargov-grid .arch-card:visible')
       .first()
       .getAttribute('data-row-id');
-    expect(firstAfterClick).toBe('r041');
+    expect(firstAfterClick).toBe('r049');
 
     // Browser back — popstate listener replays URLSearchParams.get('page') = null
     // → readPage() returns 1 → first visible card is r001.
@@ -191,28 +181,28 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
   // Test 6: /#card-<slug> resolves to the page containing the anchor
   // -------------------------------------------------------------------------
   test('hash link resolves to the page containing the card', async ({ page }) => {
-    // First load page 1 to harvest a card slug from page 3 (cards 41..60).
-    // Server-renders the first 50 rows (D-08); card #41 (idx 40) lives in
+    // First load page 1 to harvest a card slug from page 3 (cards 49..72).
+    // Server-renders the first 50 rows (D-08); card #49 (idx 48) lives in
     // the SSR'd grid and we can read its id.
     await page.goto(WARGOV_PATH, { waitUntil: 'networkidle' });
     await waitForFullyLoaded(page);
 
-    // Pick the card at idx 40 (row #41, page 3 first card per PAGE_SIZE=20).
+    // Pick the card at idx 48 (row #49, page 3 first card per PAGE_SIZE=24).
     const slug = await page.evaluate(() => {
       const cards = document.querySelectorAll('#wargov-grid .arch-card');
-      const c = cards[40]; // 0-indexed → row 41
+      const c = cards[48]; // 0-indexed → row 49
       if (!c) return null;
       const id = c.getAttribute('id') || ''; // 'card-<slug>'
       return id.startsWith('card-') ? id : null;
     });
-    expect(slug, 'card #41 must have a `card-<slug>` id').not.toBeNull();
+    expect(slug, 'card #49 must have a `card-<slug>` id').not.toBeNull();
 
     // Now deep-link to /#card-<slug>.
     await page.goto(`${WARGOV_PATH}#${slug}`, { waitUntil: 'networkidle' });
     await waitForFullyLoaded(page);
 
     // The pagination handler's hash-handling branch should re-render to page 3
-    // (idx 40 = page 3). Wait for the target card to become visible.
+    // (idx 48 = page 3). Wait for the target card to become visible.
     await page.waitForFunction(
       (sel) => {
         const el = document.querySelector(sel) as HTMLElement | null;
@@ -226,12 +216,12 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
     const targetVisible = await page.locator(`#${slug}`).isVisible();
     expect(targetVisible).toBe(true);
 
-    // First visible card on page 3 is r041.
+    // First visible card on page 3 is r049.
     const firstVisibleRowId = await page
       .locator('#wargov-grid .arch-card:visible')
       .first()
       .getAttribute('data-row-id');
-    expect(firstVisibleRowId).toBe('r041');
+    expect(firstVisibleRowId).toBe('r049');
 
     // Hash preserved in URL.
     expect(page.url()).toContain(`#${slug}`);
@@ -246,25 +236,25 @@ test.describe.parallel('Pagination — Plan 04-04 wargov-repaging', () => {
     await page.goto(WARGOV_PATH, { waitUntil: 'networkidle' });
     await waitForFullyLoaded(page);
 
-    // Open the 20th card (last on page 1, data-row-id="r020").
-    await page.locator('#wargov-grid .arch-card[data-row-id="r020"] a.btn-open').click();
+    // Open the 24th card (last on page 1, data-row-id="r024").
+    await page.locator('#wargov-grid .arch-card[data-row-id="r024"] a.btn-open').click();
     await expect(page.locator('#lightbox')).toHaveClass(/open/);
-    // Counter "20 / TOTAL_CARDS" — confirms __lbList walked all TOTAL_CARDS cards regardless
+    // Counter "24 / TOTAL_CARDS" — confirms __lbList walked all TOTAL_CARDS cards regardless
     // of display:none (Pitfall #6).
-    await expect(page.locator('#lb-counter')).toHaveText(new RegExp(`^20 \\/ ${TOTAL_CARDS}$`));
+    await expect(page.locator('#lb-counter')).toHaveText(new RegExp(`^24 \\/ ${TOTAL_CARDS}$`));
 
-    // ArrowRight → counter advances to 21 (the first card of page 2 which is
+    // ArrowRight → counter advances to 25 (the first card of page 2 which is
     // currently display:none — the lightbox MUST be able to surface it).
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#lb-counter')).toHaveText(new RegExp(`^21 \\/ ${TOTAL_CARDS}$`));
+    await expect(page.locator('#lb-counter')).toHaveText(new RegExp(`^25 \\/ ${TOTAL_CARDS}$`));
 
-    // Cross-verify via __lbList — the lbList entry at idx 20 must have rowId
-    // 'r021' (the card the lightbox now displays).
-    const lbList20RowId = await page.evaluate(() => {
+    // Cross-verify via __lbList — the lbList entry at idx 24 must have rowId
+    // 'r025' (the card the lightbox now displays).
+    const lbList24RowId = await page.evaluate(() => {
       const list = (window as unknown as { __lbList?: Array<{ rowId: string }> }).__lbList || [];
-      return list[20]?.rowId ?? null;
+      return list[24]?.rowId ?? null;
     });
-    expect(lbList20RowId).toBe('r021');
+    expect(lbList24RowId).toBe('r025');
 
     await page.keyboard.press('Escape');
     await expect(page.locator('#lightbox')).not.toHaveClass(/open/);

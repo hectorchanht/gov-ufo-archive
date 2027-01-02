@@ -122,7 +122,7 @@ pnpm preview                # 以與 Cloudflare Pages 完全相同的方式提�
 ```bash
 pnpm exec astro build
 python3 -m http.server 4329 --directory dist &
-PREVIEW_URL=http://localhost:4329 pnpm exec playwright test -c tests/playwright.config.ts kit-controls
+PREVIEW_URL=http://localhost:4329 pnpm exec playwright test -c tests/playwright.config.ts kit-controls lightbox pagination
 ```
 
 `pnpm build` 分三個階段執行：
@@ -215,7 +215,7 @@ content collections 取代。見
 | Workflow | 觸發 | 工作 |
 | --- | --- | --- |
 | `deploy-cf-pages.yml` | push 至 `main`、手動 | `pnpm build` → `wrangler pages deploy dist/`（後備 deploy 途徑）。 |
-| `kit-controls.yml` | 涉及網站路徑的 push | 以 Playwright 在 320px 測試 `@dawn-studio/components` 的 filter、select、搜尋及 archive viewer。 |
+| `kit-controls.yml` | 涉及網站路徑的 push | 以 Playwright 在 320px 測試 `@dawn-studio/components` 的 filter、select、搜尋及 archive viewer；並在 desktop 測試 viewer 與分頁。 |
 | `lighthouse.yml` | 涉及網站路徑的 push / PR | Lighthouse CI Core Web Vitals + a11y + SEO。設定檔 `.lighthouserc.json`。 |
 | `links.yml` | push、PR、每週 | [lychee] 失效連結檢查。忽略的 host 列於 `.lycheeignore`。 |
 | `quality-gates.yml` | （matrix；`deployment_status` trigger 目前停用） | fidelity / tone-colours / redirects / 流動版 Lighthouse budget gate。 |

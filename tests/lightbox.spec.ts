@@ -8,7 +8,7 @@
 //   2. ArrowRight                                    → counter advances, title differs
 //   3. Escape                                        → lightbox closes, body.overflow restored
 //   4. Documents tab filter + click first visible    → THAT card opens (not #1) — Bug 1
-//   5. Remote PDF (data-local empty)                 → .lb-meta panel, NO iframe — Bug 2
+//   5. PDF on R2 → iframe; on another host → link panel, NO iframe — Bug 2
 //   6. /?page=3 cross-page smoke (test.skip)         → placeholder for Plan 04-04
 //
 // Why 6 tests and not 1 omnibus:
@@ -135,43 +135,39 @@ test.describe.parallel('lightbox — Plan 04-01 must-haves', () => {
   });
 
   // -------------------------------------------------------------------------
-  // Test 5: Remote PDF (data-local empty) shows meta panel, NO iframe
-  //         — regression for Bug 2 (local field never propagated)
+  // Test 5: a PDF on our R2 host renders in the viewer; a PDF on any other
+  //         host shows a link panel, NO iframe (renderLb() in invariants.ts)
   // -------------------------------------------------------------------------
-  test('remote PDF Open shows lb-meta panel not iframe', async ({ page }) => {
-    await page.goto(WARGOV_PATH, { waitUntil: 'networkidle' });
-    await page.locator('#wargov-grid .arch-card').first().waitFor({ state: 'visible' });
+  for (const { name, url, inFrame } of [
+    { name: 'R2 PDF renders in an iframe', url: 'https://assets.realufo.org/spec/sample.pdf', inFrame: true },
+    { name: 'PDF on another host shows the link panel, not an iframe', url: 'https://example.com/sample.pdf', inFrame: false },
+  ]) {
+    test(name, async ({ page }) => {
+      // The branch is under test, not the file, so no PDF is fetched.
+      await page.route(url, (route) => route.fulfill({ contentType: 'text/html', body: 'stub' }));
+      await page.goto(WARGOV_PATH, { waitUntil: 'networkidle' });
+      const open = page.locator('#wargov-grid .arch-card a.btn-open').first();
+      await open.waitFor({ state: 'visible' });
 
-    // Find a card whose btn-open has empty data-local AND whose data-url
-    // ends with .pdf (case-insensitive). All wargov PDFs are remote in the
-    // current dataset (Phase 4 R2 migration NOT yet applied), so this will
-    // match card #1 in practice.
-    const remotePdfOpen = page.locator(
-      '#wargov-grid .arch-card a.btn-open[data-local=""]'
-    ).filter({
-      hasNot: page.locator('[data-url*=".html"]'),
-    }).first();
+      // Every record is on R2 today, so point the first one at the host under test.
+      await page.evaluate((u) => {
+        const list = (window as unknown as { __lbList: Array<Record<string, string>> }).__lbList;
+        Object.assign(list[0], { type: 'PDF', local: '', url: u });
+      }, url);
+      await open.click();
+      await expect(page.locator('#lb-counter')).toHaveText(/^1 \/ \d+$/);
 
-    // Defensive: if the selector doesn't match (e.g. all PDFs are local in a
-    // future migration step), assert by attribute manually.
-    const count = await remotePdfOpen.count();
-    if (count === 0) {
-      test.skip(true, 'No remote PDF found on wargov — likely all migrated to local; skip Bug 2 regression');
-    }
-    // Sanity: confirm the url is a PDF.
-    const url = await remotePdfOpen.getAttribute('data-url');
-    expect(url?.toLowerCase().endsWith('.pdf')).toBe(true);
-
-    await remotePdfOpen.click();
-    await expect(page.locator('#lightbox')).toHaveClass(/open/);
-
-    // CRITICAL: renderLb() Bug 2 fix — remote PDF must render .lb-meta panel
-    // not an iframe. (invariants.ts line ~75)
-    const metaPanel = page.locator('#lb-inner .lb-meta');
-    const iframe = page.locator('#lb-inner iframe');
-    await expect(metaPanel).toBeVisible();
-    await expect(iframe).toHaveCount(0);
-  });
+      const iframe = page.locator('#lb-inner iframe');
+      const link = page.locator('#lb-inner .lb-meta a');
+      if (inFrame) {
+        await expect(iframe).toHaveAttribute('src', url);
+        await expect(link).toHaveCount(0);
+      } else {
+        await expect(link).toHaveAttribute('href', url);
+        await expect(iframe).toHaveCount(0);
+      }
+    });
+  }
 
   // -------------------------------------------------------------------------
   // Test 6: Cross-page anchor — skipped pending Plan 04-04 wargov-repaging
