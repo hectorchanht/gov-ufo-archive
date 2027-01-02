@@ -247,59 +247,10 @@ p.hero-sub a {
   margin-bottom: 16px;
 }
 
-.arch-controls-bar .tabs {
-  display: flex;
-  flex-wrap: wrap;          /* CLAUDE.md §8 — tab strip wraps */
-  gap: 6px;
-}
-
-.arch-controls-bar .tab {
-  background: transparent;
-  border: 1px solid var(--rule);
-  padding: 8px 14px;
-  min-height: 44px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: border-color 200ms ease, color 200ms ease;
-}
-
-.arch-controls-bar .tab:hover,
-.arch-controls-bar .tab:focus-visible {
-  color: var(--caution);
-  border-color: var(--caution);
-}
-
-.arch-controls-bar .tab.active {
-  color: var(--bg);
-  background: var(--caution);
-  border-color: var(--caution);
-}
-
 .arch-controls-bar .sort-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--ink-dim);
   text-transform: uppercase;
-}
-
-.arch-controls-bar select {
-  background: var(--bg-2);
-  border: 1px solid var(--rule);
-  color: var(--ink);
-  padding: 8px 10px;
-  font-family: var(--mono);
-  font-size: 12px;
-  min-height: 44px;
-  border-radius: 4px;
 }
 
 .filter-bar {
@@ -314,27 +265,9 @@ p.hero-sub a {
   text-transform: uppercase;
 }
 
-.filter-bar label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 @media (max-width: 720px) {
   .filter-bar { flex-direction: column; }
   .filter-bar label { width: 100%; }
-  .filter-bar select { flex: 1; }
-}
-
-.filter-bar select {
-  background: var(--bg-2);
-  border: 1px solid var(--rule);
-  color: var(--ink);
-  padding: 8px 10px;
-  font-family: var(--mono);
-  font-size: 12px;
-  min-height: 44px;
-  border-radius: 4px;
 }
 
 .result-count {
@@ -582,24 +515,14 @@ p.hero-sub a {
 .pagination .pg-perpage {
   margin-left: 8px;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--mono);
-  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--ink-faint);
   text-transform: uppercase;
 }
 .pagination .pg-perpage select {
-  background: var(--bg-2);
-  border: 1px solid var(--rule);
-  color: var(--ink);
-  padding: 6px 10px;
-  font-family: var(--mono);
-  font-size: 12px;
+  flex: none;
   height: 40px;
-  min-height: 40px;
-  border-radius: 4px;
+  min-height: max(40px, var(--dc-touch-min));
 }
 
 @media (max-width: 720px) {

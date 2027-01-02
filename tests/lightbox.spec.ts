@@ -88,17 +88,16 @@ test.describe.parallel('lightbox — Plan 04-01 must-haves', () => {
     // Capture unfiltered card #1 title for cross-check.
     const unfilteredFirstTitle = await page.locator('#wargov-grid .arch-card .card-title').first().textContent();
 
-    // Click the PDF tab (CLAUDE.md §4 + index.astro tabs use data-tab="PDF"
-    // matching Card.astro's data-type emission; "DOC" is the displayed text
-    // but `data-tab` attr carries the canonical type string).
-    const pdfTab = page.locator('.arch-controls-bar .tab[data-tab="PDF"]');
+    // Choose the PDF type (TypeFilter.astro: the radio's value matches
+    // Card.astro's data-type; "Documents" is only the displayed text).
+    const pdfTab = page.locator('#arch-tabs label:has(input[value="PDF"])');
     // If the wargov page uses a different tab id, fall back to the first
     // non-"all" tab (defensive — test should still exercise the filtered path).
     const tabCount = await pdfTab.count();
     if (tabCount > 0) {
       await pdfTab.first().click();
     } else {
-      const firstNonAllTab = page.locator('.arch-controls-bar .tab:not([data-tab="all"])').first();
+      const firstNonAllTab = page.locator('#arch-tabs label:not(:has(input[value="all"]))').first();
       await firstNonAllTab.click();
     }
 

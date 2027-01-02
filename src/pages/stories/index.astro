@@ -17,6 +17,7 @@
 import RootLayout from '../../layouts/RootLayout.astro';
 import stories from '../../data/stories.json';
 import type { ArchiveSlug } from '../../layouts/RootLayout.astro';
+import '../../styles/kit.css';
 import '../../styles/stories.css';
 
 interface StoryEntry {
@@ -128,20 +129,28 @@ const jsonLd = {
       </div>
 
       <div class="arch-controls-bar">
-        <input
-          type="search"
-          id="stories-search"
-          placeholder="Filter stories by title, archive…"
-          aria-label="Filter stories"
-        />
-        <select id="stories-sort" aria-label="Sort stories">
-          <option value="featured">Featured first</option>
-          <option value="title">Title (A→Z)</option>
-          <option value="title-desc">Title (Z→A)</option>
-          <option value="archive">By archive</option>
-          <option value="date-new">Incident date (newest)</option>
-          <option value="date-old">Incident date (oldest)</option>
-        </select>
+        <div role="search" class="dc-search">
+          <span class="dc-glyph dc-glyph--search" aria-hidden="true"></span>
+          <input
+            type="search"
+            id="stories-search"
+            placeholder="Filter stories by title, archive…"
+            aria-label="Filter stories"
+          />
+          <button type="button" class="dc-search__clear dc-btn dc-btn--ghost dc-btn--sm dc-btn--icon" aria-label="Clear">
+            <span class="dc-glyph dc-glyph--close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="dc-field">
+          <select id="stories-sort" aria-label="Sort stories">
+            <option value="featured">Featured first</option>
+            <option value="title">Title (A→Z)</option>
+            <option value="title-desc">Title (Z→A)</option>
+            <option value="archive">By archive</option>
+            <option value="date-new">Incident date (newest)</option>
+            <option value="date-old">Incident date (oldest)</option>
+          </select>
+        </div>
       </div>
 
       <div class="result-count" id="stories-count" aria-live="polite">
@@ -270,5 +279,10 @@ const jsonLd = {
         } catch (_) { /* no-op */ }
       });
     })();
+  </script>
+
+  <script>
+    import { initSearch } from '@dawn-studio/components/components';
+    initSearch(document.querySelector('.dc-search'));
   </script>
 </RootLayout>

@@ -1,0 +1,88 @@
+/* @dawn-studio/components in this site's look.
+   The kit reads the names below through bridge.css, so it follows each archive's --caution accent. */
+@import '@dawn-studio/components/tokens.css';
+@import '@dawn-studio/components/bridge.css';
+@import '@dawn-studio/components/components.css';
+
+:root {
+  --color-bg: var(--bg);
+  --color-surface: var(--bg-2);
+  --color-surface-2: var(--panel);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-dim);
+  --color-border: var(--rule);
+  --color-primary: var(--caution);
+  --color-focus: var(--caution);
+  --radius-md: 4px;
+  --dc-field-height: 44px;
+}
+
+/* Type filter: separate chips that wrap, never a sideways scroll. */
+.dc-segmented.tabs {
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%; /* a fieldset does not shrink by itself */
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tabs > .dc-segmented__item {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--dc-border);
+  border-radius: var(--dc-radius);
+  color: var(--dc-muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+.tabs > .dc-segmented__item:hover {
+  color: var(--dc-accent);
+  border-color: var(--dc-accent);
+}
+.tabs > .dc-segmented__item:has(:checked) {
+  color: var(--dc-on-accent);
+  border-color: var(--dc-accent);
+}
+
+/* Fields: the label sits beside the select, as in the rest of the filter bar. */
+.archive .dc-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.archive .dc-field label {
+  color: inherit;
+  font-weight: inherit;
+}
+.archive .dc-field select {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 10px;
+  padding-inline-end: 32px;
+  background-position: right 8px center;
+  background-size: 16px;
+  font-size: 12px;
+}
+@media (min-width: 721px) {
+  .archive .dc-field select { width: auto; }
+}
+
+/* Archive viewer: the dialog is only the modal shell, .lightbox inside it draws the whole view. */
+.lb-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}

@@ -1,0 +1,43 @@
+name: Kit controls
+
+# The controls from @dawn-studio/components still work in a real browser (tests/kit-controls.spec.ts).
+# `astro build` alone keeps the page HTML; `pnpm build` ends by deleting it, because the live host
+# redirects every page to realufo.org.
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'data/**'
+      - 'astro.config.mjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tests/kit-controls.spec.ts'
+      - 'tests/playwright.config.ts'
+      - '.github/workflows/kit-controls.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kit-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec astro build
+      - name: Test the controls
+        env:
+          PREVIEW_URL: http://127.0.0.1:4329
+        run: |
+          python3 -m http.server 4329 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          curl -s -o /dev/null --retry 20 --retry-connrefused --retry-delay 1 "$PREVIEW_URL/"
+          pnpm exec playwright test -c tests/playwright.config.ts kit-controls

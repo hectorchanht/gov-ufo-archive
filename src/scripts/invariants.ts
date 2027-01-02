@@ -41,6 +41,7 @@ export const INVARIANTS_JS: string = String.raw`
 
   /* (2) CLAUDE.md §7 — Unified lightbox with prev/next/swipe/arrow-keys/Escape.
      openAt(idx), navLb(delta), closeLb(). Wrap-around via modulo. */
+  var lbDialog = document.getElementById('lb-dialog');
   var lb = document.getElementById('lightbox');
   var lbInner = document.getElementById('lb-inner');
   var lbPrev = document.getElementById('lb-prev');
@@ -236,11 +237,12 @@ export const INVARIANTS_JS: string = String.raw`
 
     renderMeta(a);
     renderActions(a);
+    lbDialog.setAttribute('aria-label', a.title || 'Record');
     if (lbCounter) lbCounter.textContent = (lbIdx + 1) + ' / ' + lbList.length;
   }
 
-  function openAt(rowIdOrIdx) {
-    if (!lb) return;
+  function openAt(rowIdOrIdx, opener) {
+    if (!lb || !lbDialog) return;
     /* Refresh lbList in case the page mutated it after first paint
        (e.g. filter/sort recomputes lazy-loaded shards). */
     lbList = (window.__lbList && window.__lbList.length) ? window.__lbList : lbList;
@@ -257,7 +259,11 @@ export const INVARIANTS_JS: string = String.raw`
     lbIdx = foundIdx;
     renderLb();
     lb.classList.add('open');
-    lb.setAttribute('aria-hidden', 'false');
+    /* The kit moves focus in, keeps Tab inside and gives focus back to the opener on close.
+       It loads as a module; a click before that still gets the browser's own modal dialog.
+       The viewer fills the screen, so "outside" is the empty-space click below. */
+    if (window.__openDialog) window.__openDialog(lbDialog, opener, { closeOnOutside: false });
+    else if (!lbDialog.open) lbDialog.showModal();
     document.body.style.overflow = 'hidden';
     /* Operator spec 6 (2026-05-29) — hide site header while lightbox is open. */
     document.body.classList.add('lb-open');
@@ -270,10 +276,13 @@ export const INVARIANTS_JS: string = String.raw`
   }
 
   function closeLb() {
-    if (!lb) return;
+    if (lbDialog) lbDialog.close();
+  }
+
+  /* Every way out (button, empty space, Escape, a phone's back gesture) ends here. */
+  function afterClose() {
     lb.classList.remove('open');
     lb.classList.remove('lb-rotated');
-    lb.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     /* Operator spec 6 (2026-05-29) — restore site header on close. */
     document.body.classList.remove('lb-open');
@@ -289,6 +298,7 @@ export const INVARIANTS_JS: string = String.raw`
     _hideBtn(lbSource);
   }
 
+  if (lb && lbDialog) lbDialog.addEventListener('close', afterClose);
   if (lb && lbClose) lbClose.addEventListener('click', closeLb);
   if (lbPrev) lbPrev.addEventListener('click', function (e) { e.stopPropagation(); navLb(-1); });
   if (lbNext) lbNext.addEventListener('click', function (e) { e.stopPropagation(); navLb(1); });
@@ -349,11 +359,10 @@ export const INVARIANTS_JS: string = String.raw`
     });
   }
 
-  /* Keyboard: ArrowLeft / ArrowRight / Escape. */
+  /* Keyboard: ArrowLeft / ArrowRight. Escape belongs to the dialog. */
   document.addEventListener('keydown', function (e) {
     if (!lb || !lb.classList.contains('open')) return;
-    if (e.key === 'Escape') closeLb();
-    else if (e.key === 'ArrowRight') navLb(1);
+    if (e.key === 'ArrowRight') navLb(1);
     else if (e.key === 'ArrowLeft') navLb(-1);
   });
 
@@ -395,7 +404,7 @@ export const INVARIANTS_JS: string = String.raw`
       var card = action.closest('.card, .arch-card');
       rowId = card && (card.dataset.rowId || card.dataset.idx);
     }
-    if (rowId) openAt(rowId);
+    if (rowId) openAt(rowId, action);
   });
 
   /* Operator 2026-05-28: clicking ANYWHERE on the card opens lightbox.
@@ -416,7 +425,7 @@ export const INVARIANTS_JS: string = String.raw`
     if (!article) return;
     e.preventDefault();
     var rowId = article.dataset.rowId || article.dataset.idx;
-    if (rowId) openAt(rowId);
+    if (rowId) openAt(rowId, article.querySelector('a'));
   });
 
   /* (3) Image fallback — delegated. Any <img data-fallback="..."> swaps src on

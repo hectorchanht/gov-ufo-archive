@@ -117,6 +117,14 @@ pnpm build                  # prebuild → astro build → postbuild
 pnpm preview                # 以與 Cloudflare Pages 完全相同的方式提供 dist/
 ```
 
+在瀏覽器測試 control（`pnpm build` 最後會刪去頁面 HTML，故只用 Astro build）：
+
+```bash
+pnpm exec astro build
+python3 -m http.server 4329 --directory dist &
+PREVIEW_URL=http://localhost:4329 pnpm exec playwright test -c tests/playwright.config.ts kit-controls
+```
+
 `pnpm build` 分三個階段執行：
 
 1. **`prebuild`** — `python3 scripts/normalize-csv.py` 解析 `uap-data.csv`
@@ -207,6 +215,7 @@ content collections 取代。見
 | Workflow | 觸發 | 工作 |
 | --- | --- | --- |
 | `deploy-cf-pages.yml` | push 至 `main`、手動 | `pnpm build` → `wrangler pages deploy dist/`（後備 deploy 途徑）。 |
+| `kit-controls.yml` | 涉及網站路徑的 push | 以 Playwright 在 320px 測試 `@dawn-studio/components` 的 filter、select、搜尋及 archive viewer。 |
 | `lighthouse.yml` | 涉及網站路徑的 push / PR | Lighthouse CI Core Web Vitals + a11y + SEO。設定檔 `.lighthouserc.json`。 |
 | `links.yml` | push、PR、每週 | [lychee] 失效連結檢查。忽略的 host 列於 `.lycheeignore`。 |
 | `quality-gates.yml` | （matrix；`deployment_status` trigger 目前停用） | fidelity / tone-colours / redirects / 流動版 Lighthouse budget gate。 |

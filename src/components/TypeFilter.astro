@@ -1,0 +1,16 @@
+---
+// The record type filter of every archive page: a kit radio group, so the arrow keys move it and a
+// screen reader hears which type is chosen. Each page's filter script reads the checked value.
+import '../styles/kit.css';
+
+interface Props {
+  /** First entry is chosen on load. `value` matches data-type on the cards; "all" shows every card. */
+  types: { value: string; label: string }[];
+}
+const { types } = Astro.props;
+---
+<fieldset role="radiogroup" aria-label="Record type" class="tabs dc-segmented" id="arch-tabs">
+  {types.map(({ value, label }, i) => (
+    <label class="dc-segmented__item"><input type="radio" name="arch-type" value={value} checked={i === 0} />{label}</label>
+  ))}
+</fieldset>

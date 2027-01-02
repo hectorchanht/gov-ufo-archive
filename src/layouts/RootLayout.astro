@@ -139,7 +139,7 @@ const isActiveForSearch = forceIndexing || ACTIVE_ARCHIVES.has(archiveSlug);
 ---
 
 <!doctype html>
-<html lang="en" data-archive={archiveSlug} style={rootStyle}>
+<html lang="en" data-archive={archiveSlug} data-theme="dark" style={rootStyle}>
   <head>
     <BaseHead title={title} description={description} canonicalUrl={canonicalUrl} ogImage={ogImage}>
       <slot name="head-extra" slot="head-extra" />

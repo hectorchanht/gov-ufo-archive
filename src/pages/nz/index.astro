@@ -39,6 +39,7 @@
 import RootLayout from '../../layouts/RootLayout.astro';
 import CatalogCard from '../../components/CatalogCard.astro';
 import Lightbox from '../../components/Lightbox.astro';
+import TypeFilter from '../../components/TypeFilter.astro';
 import { getEntry } from 'astro:content';
 import '../../styles/nz.css';
 
@@ -148,12 +149,12 @@ const description = "Offline mirror of New Zealand's declassified MoD/RNZAF UFO 
       </div>
 
       <div class="arch-controls-bar" id="arch-controls-bar">
-        <div class="tabs" id="arch-tabs">
-          <button type="button" class="tab active" data-tab="all">All</button>
-          <button type="button" class="tab" data-tab="PDF">Documents</button>
-          <button type="button" class="tab" data-tab="CATALOG">Catalog</button>
-        </div>
-        <div class="sort-wrap">
+        <TypeFilter types={[
+          { value: 'all', label: 'All' },
+          { value: 'PDF', label: 'Documents' },
+          { value: 'CATALOG', label: 'Catalog' },
+        ]} />
+        <div class="sort-wrap dc-field">
           <label for="arch-sort">Sort:</label>
           <select id="arch-sort">
             <option value="type">Type</option>
@@ -167,12 +168,12 @@ const description = "Offline mirror of New Zealand's declassified MoD/RNZAF UFO 
       </div>
 
       <div class="filter-bar">
-        <label>Agency:
+        <label class="dc-field">Agency:
           <select id="filter-agency">
             <option value="">All</option>
           </select>
         </label>
-        <label>Per page:
+        <label class="dc-field">Per page:
           <select id="filter-perpage">
             <option value="12">12</option>
             <option value="24" selected>24</option>
@@ -336,7 +337,7 @@ const description = "Offline mirror of New Zealand's declassified MoD/RNZAF UFO 
   <script is:inline>
     (() => {
       const grid = document.getElementById('nz-grid');
-      const tabs = document.querySelectorAll('.arch-controls-bar .tab');
+      const typeRadios = document.querySelectorAll('#arch-tabs input');
       const sort = document.getElementById('arch-sort');
       const agencyFilter = document.getElementById('filter-agency');
       const countEl = document.getElementById('arch-count');
@@ -347,8 +348,7 @@ const description = "Offline mirror of New Zealand's declassified MoD/RNZAF UFO 
       }
 
       function applyFilters() {
-        const activeTab = document.querySelector('.arch-controls-bar .tab.active');
-        const typeFilter = activeTab ? activeTab.getAttribute('data-tab') : 'all';
+        const typeFilter = document.querySelector('#arch-tabs input:checked')?.value || 'all';
         const agencyVal = agencyFilter ? agencyFilter.value : '';
         let visible = 0;
         for (const c of getCards()) {
@@ -406,13 +406,7 @@ const description = "Offline mirror of New Zealand's declassified MoD/RNZAF UFO 
         for (const c of cards) grid.appendChild(c);
       }
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          tabs.forEach((t) => t.classList.remove('active'));
-          tab.classList.add('active');
-          applyFilters();
-        });
-      });
+      typeRadios.forEach((radio) => radio.addEventListener('change', () => applyFilters()));
       if (sort) sort.addEventListener('change', () => { applySort(); applyFilters(); });
       if (agencyFilter) agencyFilter.addEventListener('change', applyFilters);
 

@@ -11,6 +11,9 @@ importers:
       '@astrojs/cloudflare':
         specifier: ^12.6.0
         version: 12.6.13(@types/node@25.9.1)(astro@5.18.2(@types/node@25.9.1)(rollup@4.60.4)(terser@5.48.0)(typescript@5.9.3))(terser@5.48.0)
+      '@dawn-studio/components':
+        specifier: 2.0.0
+        version: 2.0.0
       '@floating-ui/dom':
         specifier: ^1.8.1
         version: 1.8.1
@@ -654,6 +657,18 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@dawn-studio/components@2.0.0':
+    resolution: {integrity: sha512-GEFxAAnO8Hz1FYaHonmMdYFC0hc+xhV74P0nFguS437Gy8ergIj8xB/LxmgEVoxym9NdqYixi1FwS8m28Zl9jg==}
+    hasBin: true
+    peerDependencies:
+      react: '>=18'
+      svelte: '>=5.20'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      svelte:
+        optional: true
 
   '@emnapi/runtime@1.10.0':
     resolution: {integrity: sha512-ewvYlk86xUoGI0zQRNq/mC+16R1QeDlKQy21Ki3oSYXNgLb45GV1P6A0M+/s6nyCuNDqe5VpaY84BzXGwVbwFA==}
@@ -5229,6 +5244,8 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@dawn-studio/components@2.0.0': {}
 
   '@emnapi/runtime@1.10.0':
     dependencies:
